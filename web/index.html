@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reddit Trend Detector</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <h1>What was Reddit talking about in 2025?</h1>
+    <p class="lead">93,230 posts from four AI &amp; tech communities, grouped into topics automatically.
+      The tool flags the weeks when a topic suddenly got much more attention than usual.</p>
+    <ol class="steps">
+      <li><b>1. Collect</b> posts from r/OpenAI, r/ClaudeAI, r/technology and r/artificial (Nov 2024 – Dec 2025).</li>
+      <li><b>2. Group</b> similar posts into topics with a topic model.</li>
+      <li><b>3. Spot spikes:</b> a topic is flagged when its share of the week's posts jumps far above its recent normal.</li>
+    </ol>
+  </header>
+
+  <nav class="toolbar">
+    <div class="control">
+      <span class="control-label">Topic model</span>
+      <div class="segmented" id="modelButtons">
+        <button data-value="BERTopic" class="active">BERTopic <small>95 specific topics</small></button>
+        <button data-value="NMF">NMF <small>30 broad topics</small></button>
+      </div>
+    </div>
+    <div class="control">
+      <span class="control-label">How sensitive?</span>
+      <div class="segmented" id="presetButtons">
+        <button data-value="low">Only big news</button>
+        <button data-value="normal" class="active">Balanced</button>
+        <button data-value="high">Catch small things</button>
+      </div>
+    </div>
+    <button class="link" id="advancedToggle">⚙︎ Advanced settings</button>
+
+    <div class="advanced" id="advanced" hidden>
+      <label>Compare with the previous <b id="windowVal"></b> weeks
+        <input type="range" id="window" min="4" max="16" step="1">
+        <small>What counts as the topic's "normal" level.</small>
+      </label>
+      <label>Spike strength needed: <b id="zVal"></b>
+        <input type="range" id="z" min="1" max="6" step="0.5">
+        <small>How far above normal (in standard deviations) a week must be.</small>
+      </label>
+      <label>At least <b id="minPostsVal"></b> posts that week
+        <input type="range" id="minPosts" min="0" max="200" step="5">
+        <small>Ignores spikes in tiny topics.</small>
+      </label>
+      <label>Noise floor: <b id="minStdVal"></b>
+        <input type="range" id="minStd" min="0" max="4" step="1">
+        <small>Stops very quiet topics from looking like huge spikes.</small>
+      </label>
+      <button class="link" id="reset">↺ Back to the project's settings</button>
+    </div>
+  </nav>
+
+  <main>
+    <section class="kpis">
+      <div class="kpi"><span id="kTopics"></span>topics found</div>
+      <div class="kpi"><span id="kEpisodes"></span>spikes detected</div>
+      <div class="kpi accent"><span id="kEvents"></span>real-world events caught</div>
+    </section>
+
+    <section class="card">
+      <h2>Did it notice the big news?</h2>
+      <p class="hint">Four real events from 2025. A spike counts if it happens within one week of the event.</p>
+      <div class="event-grid" id="events"></div>
+    </section>
+
+    <section class="card">
+      <h2>Biggest spikes of the year</h2>
+      <p class="hint">Click any row to see the topic's story below.</p>
+      <div id="spikes"></div>
+    </section>
+
+    <section class="card" id="explorer">
+      <h2>Explore a topic</h2>
+      <input id="search" list="topicList" placeholder="🔍  Search a topic, e.g. deepseek, tesla, sora…" autocomplete="off">
+      <datalist id="topicList"></datalist>
+
+      <div class="topic-head">
+        <h3 id="topicName"></h3>
+        <p id="topicMeta" class="hint"></p>
+        <p class="hint">Most typical words: <span id="topWords" class="words"></span></p>
+      </div>
+
+      <div class="charts">
+        <figure>
+          <figcaption>Share of all posts that week</figcaption>
+          <canvas id="shareChart"></canvas>
+        </figure>
+        <figure>
+          <figcaption>Spike strength <span class="hint">(above the dashed line = flagged)</span></figcaption>
+          <canvas id="zChart"></canvas>
+        </figure>
+      </div>
+      <p class="hint">● orange dots = flagged weeks · dotted lines = the four real events · click a point to read that week's posts</p>
+
+      <h3 id="weekLabel" class="week-label"></h3>
+      <ul id="examples" class="examples"></ul>
+    </section>
+
+    <footer class="hint">
+      <b>Spike strength</b> = how many standard deviations a topic's weekly share is above its average over the
+      previous weeks. 3 is unusual, 10+ is a major news story.
+    </footer>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
